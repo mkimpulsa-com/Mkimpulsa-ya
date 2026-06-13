@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { auth, signOut, db } from '../firebase/firebaseConfig';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, addDoc, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
 import { 
   LayoutDashboard, Users, FolderKanban, DollarSign, 
-  LogOut, TrendingUp, TrendingDown, Plus, Search, Mail
+  LogOut, TrendingUp, TrendingDown, Plus, Search, Mail, X, Save
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -14,7 +14,23 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('resumen');
   const [consultas, setConsultas] = useState([]);
+  const [proyectos, setProyectos] = useState([]);
   const navigate = useNavigate();
+
+  // Project Modal State
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const [newProject, setNewProject] = useState({
+    nombre: '',
+    clienteNombre: '',
+    clienteEmail: '',
+    estado: 'Análisis',
+    progreso: 0
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Update Project Modal State
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
 
   const ADMIN_EMAIL = "agenciamkimpulsa@gmail.com";
 
@@ -37,15 +53,30 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (user && user.email === ADMIN_EMAIL) {
-      const q = query(collection(db, 'consultas'), orderBy('fecha', 'desc'));
-      const unsubscribeConsultas = onSnapshot(q, (snapshot) => {
+      // Fetch consultas
+      const qConsultas = query(collection(db, 'consultas'), orderBy('fecha', 'desc'));
+      const unsubscribeConsultas = onSnapshot(qConsultas, (snapshot) => {
         const consultasData = snapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
         setConsultas(consultasData);
       });
-      return () => unsubscribeConsultas();
+
+      // Fetch proyectos
+      const qProyectos = query(collection(db, 'proyectos'), orderBy('fechaCreacion', 'desc'));
+      const unsubscribeProyectos = onSnapshot(qProyectos, (snapshot) => {
+        const proyectosData = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setProyectos(proyectosData);
+      });
+
+      return () => {
+        unsubscribeConsultas();
+        unsubscribeProyectos();
+      };
     }
   }, [user]);
 
@@ -58,6 +89,45 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleCreateProject = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      await addDoc(collection(db, 'proyectos'), {
+        ...newProject,
+        progreso: Number(newProject.progreso),
+        fechaCreacion: serverTimestamp(),
+        ultimaActualizacion: serverTimestamp()
+      });
+      setIsProjectModalOpen(false);
+      setNewProject({ nombre: '', clienteNombre: '', clienteEmail: '', estado: 'Análisis', progreso: 0 });
+    } catch (error) {
+      console.error("Error creando proyecto:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUpdateProject = async (e) => {
+    e.preventDefault();
+    if (!editingProject) return;
+    setIsSubmitting(true);
+    try {
+      const projectRef = doc(db, 'proyectos', editingProject.id);
+      await updateDoc(projectRef, {
+        estado: editingProject.estado,
+        progreso: Number(editingProject.progreso),
+        ultimaActualizacion: serverTimestamp()
+      });
+      setUpdateModalOpen(false);
+      setEditingProject(null);
+    } catch (error) {
+      console.error("Error actualizando proyecto:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-brand-bg">
@@ -67,6 +137,8 @@ export default function AdminDashboard() {
   }
 
   if (!user) return null;
+
+  const activeProjectsCount = proyectos.filter(p => p.estado !== 'Completado').length;
 
   return (
     <div className="min-h-screen bg-brand-bg flex flex-col md:flex-row cyber-grid">
@@ -106,7 +178,7 @@ export default function AdminDashboard() {
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold transition-all ${activeTab === 'proyectos' ? 'bg-brand-violet/10 text-brand-violet border border-brand-violet/20' : 'text-brand-text-muted hover:text-white hover:bg-white/5'}`}
               >
                 <FolderKanban size={18} />
-                <span>Proyectos</span>
+                <span>Proyectos ({proyectos.length})</span>
               </button>
             </li>
             <li>
@@ -153,7 +225,7 @@ export default function AdminDashboard() {
                   <div className="w-12 h-12 rounded-xl bg-brand-violet/10 text-brand-violet flex items-center justify-center"><FolderKanban size={24} /></div>
                 </div>
                 <p className="text-brand-text-muted text-sm font-medium">Proyectos Activos</p>
-                <h3 className="text-3xl font-bold text-white">0</h3>
+                <h3 className="text-3xl font-bold text-white">{activeProjectsCount}</h3>
               </div>
             </div>
           </motion.div>
@@ -167,10 +239,6 @@ export default function AdminDashboard() {
             </div>
             
             <div className="glass-card rounded-2xl border border-white/5 overflow-hidden">
-              <div className="p-4 border-b border-white/5 flex items-center space-x-2">
-                <Search size={18} className="text-gray-500" />
-                <input type="text" placeholder="Buscar consulta..." className="bg-transparent border-none outline-none text-white w-full text-sm" />
-              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -218,13 +286,95 @@ export default function AdminDashboard() {
           </motion.div>
         )}
 
-        {/* TAB: PROYECTOS Y FINANZAS (Mockups for now) */}
-        {(activeTab === 'proyectos' || activeTab === 'finanzas') && (
+        {/* TAB: PROYECTOS */}
+        {activeTab === 'proyectos' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+              <h1 className="font-display font-bold text-3xl text-white">Gestión de Proyectos</h1>
+              <button 
+                onClick={() => setIsProjectModalOpen(true)}
+                className="flex items-center space-x-2 px-4 py-2.5 bg-brand-violet text-white font-bold rounded-xl hover:bg-brand-violet/80 transition-colors"
+              >
+                <Plus size={18} />
+                <span>Nuevo Proyecto</span>
+              </button>
+            </div>
+            
+            <div className="glass-card rounded-2xl border border-white/5 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-white/5 text-xs uppercase tracking-wider text-brand-text-muted">
+                      <th className="p-4 font-semibold">Proyecto</th>
+                      <th className="p-4 font-semibold">Cliente</th>
+                      <th className="p-4 font-semibold">Fase</th>
+                      <th className="p-4 font-semibold">Progreso</th>
+                      <th className="p-4 font-semibold text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {proyectos.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="p-8 text-center text-brand-text-muted">No hay proyectos. ¡Crea uno nuevo!</td>
+                      </tr>
+                    ) : (
+                      proyectos.map(project => (
+                        <tr key={project.id} className="hover:bg-white/5 transition-colors">
+                          <td className="p-4">
+                            <p className="text-white font-bold text-sm">{project.nombre}</p>
+                            <p className="text-xs text-gray-500">Actualizado: {project.ultimaActualizacion ? new Date(project.ultimaActualizacion.toDate()).toLocaleDateString() : 'Reciente'}</p>
+                          </td>
+                          <td className="p-4 text-sm">
+                            <div className="flex flex-col">
+                              <span className="text-gray-300 font-semibold">{project.clienteNombre}</span>
+                              <span className="text-brand-text-muted text-xs">{project.clienteEmail}</span>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                              project.estado === 'Completado' ? 'bg-emerald-500/20 text-emerald-400' :
+                              project.estado === 'En Desarrollo' ? 'bg-brand-electric/20 text-brand-electric' :
+                              'bg-brand-violet/20 text-brand-violet'
+                            }`}>
+                              {project.estado}
+                            </span>
+                          </td>
+                          <td className="p-4">
+                            <div className="flex items-center space-x-2">
+                              <div className="w-24 h-1.5 bg-black/50 rounded-full overflow-hidden">
+                                <div className="h-full bg-brand-electric rounded-full" style={{ width: `${project.progreso}%` }}></div>
+                              </div>
+                              <span className="text-xs text-white">{project.progreso}%</span>
+                            </div>
+                          </td>
+                          <td className="p-4 text-right">
+                            <button 
+                              onClick={() => {
+                                setEditingProject(project);
+                                setUpdateModalOpen(true);
+                              }}
+                              className="text-xs font-semibold text-brand-violet hover:text-white px-3 py-1.5 bg-brand-violet/10 rounded-lg hover:bg-brand-violet/30 transition-colors"
+                            >
+                              Actualizar
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* TAB: FINANZAS (Mockups for now) */}
+        {activeTab === 'finanzas' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center h-[60vh] text-center">
             <div className="w-20 h-20 bg-white/5 rounded-3xl flex items-center justify-center mb-6 border border-white/10">
-              {activeTab === 'proyectos' ? <FolderKanban size={32} className="text-brand-violet"/> : <DollarSign size={32} className="text-emerald-400"/>}
+              <DollarSign size={32} className="text-emerald-400"/>
             </div>
-            <h2 className="font-display font-bold text-2xl text-white mb-2">Módulo de {activeTab === 'proyectos' ? 'Proyectos' : 'Finanzas'}</h2>
+            <h2 className="font-display font-bold text-2xl text-white mb-2">Módulo de Finanzas</h2>
             <p className="text-brand-text-muted max-w-sm">
               Esta sección requiere configuración adicional de Firestore para almacenar la información. (Próximamente)
             </p>
@@ -232,6 +382,106 @@ export default function AdminDashboard() {
         )}
 
       </main>
+
+      {/* CREATE PROJECT MODAL */}
+      <AnimatePresence>
+        {isProjectModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-brand-card border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl relative"
+            >
+              <button 
+                onClick={() => setIsProjectModalOpen(false)}
+                className="absolute top-4 right-4 text-brand-text-muted hover:text-white"
+              >
+                <X size={20} />
+              </button>
+              <h2 className="font-display font-bold text-2xl text-white mb-6">Crear Nuevo Proyecto</h2>
+              
+              <form onSubmit={handleCreateProject} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-brand-text-muted mb-1">Nombre del Proyecto</label>
+                  <input type="text" required value={newProject.nombre} onChange={e => setNewProject({...newProject, nombre: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50" placeholder="Ej: E-commerce Premium" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-brand-text-muted mb-1">Nombre del Cliente</label>
+                  <input type="text" required value={newProject.clienteNombre} onChange={e => setNewProject({...newProject, clienteNombre: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50" placeholder="Ej: Juan Pérez" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-brand-text-muted mb-1">Correo del Cliente (Importante)</label>
+                  <input type="email" required value={newProject.clienteEmail} onChange={e => setNewProject({...newProject, clienteEmail: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50" placeholder="El correo con el que ingresará" />
+                  <p className="text-xs text-gray-500 mt-1">El cliente verá este proyecto solo si entra con este email.</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-brand-text-muted mb-1">Estado</label>
+                    <select value={newProject.estado} onChange={e => setNewProject({...newProject, estado: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50">
+                      <option>En Análisis</option>
+                      <option>En Desarrollo</option>
+                      <option>Testing</option>
+                      <option>Completado</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-brand-text-muted mb-1">Progreso (%)</label>
+                    <input type="number" min="0" max="100" required value={newProject.progreso} onChange={e => setNewProject({...newProject, progreso: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50" />
+                  </div>
+                </div>
+                <button type="submit" disabled={isSubmitting} className="w-full py-3 mt-4 rounded-xl bg-gradient-to-r from-brand-electric to-brand-violet font-bold text-white hover:scale-[1.02] active:scale-95 transition-all flex justify-center items-center">
+                  {isSubmitting ? 'Guardando...' : 'Crear Proyecto'}
+                </button>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* UPDATE PROJECT MODAL */}
+      <AnimatePresence>
+        {updateModalOpen && editingProject && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-brand-card border border-white/10 p-6 rounded-2xl w-full max-w-sm shadow-2xl relative"
+            >
+              <button 
+                onClick={() => setUpdateModalOpen(false)}
+                className="absolute top-4 right-4 text-brand-text-muted hover:text-white"
+              >
+                <X size={20} />
+              </button>
+              <h2 className="font-display font-bold text-xl text-white mb-2">Actualizar Progreso</h2>
+              <p className="text-sm text-brand-text-muted mb-6">{editingProject.nombre}</p>
+              
+              <form onSubmit={handleUpdateProject} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-brand-text-muted mb-1">Estado</label>
+                  <select value={editingProject.estado} onChange={e => setEditingProject({...editingProject, estado: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50">
+                    <option>En Análisis</option>
+                    <option>En Desarrollo</option>
+                    <option>Testing</option>
+                    <option>Completado</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-brand-text-muted mb-1">Progreso (%)</label>
+                  <input type="number" min="0" max="100" required value={editingProject.progreso} onChange={e => setEditingProject({...editingProject, progreso: e.target.value})} className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-violet/50" />
+                </div>
+                <button type="submit" disabled={isSubmitting} className="w-full py-3 mt-4 rounded-xl bg-brand-violet font-bold text-white hover:scale-[1.02] active:scale-95 transition-all flex justify-center items-center space-x-2">
+                  <Save size={18} />
+                  <span>{isSubmitting ? 'Guardando...' : 'Actualizar'}</span>
+                </button>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }
