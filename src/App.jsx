@@ -5,6 +5,7 @@ import MashaChat from './components/MashaChat';
 import AuthModal from './components/AuthModal';
 import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
+import AdminDashboard from './pages/AdminDashboard';
 
 function App() {
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -29,6 +30,7 @@ function App() {
             } 
           />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
 
         <MashaChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />

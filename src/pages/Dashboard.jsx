@@ -13,7 +13,11 @@ export default function Dashboard() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        setUser(currentUser);
+        if (currentUser.email === 'agenciamkimpulsa@gmail.com') {
+          navigate('/admin');
+        } else {
+          setUser(currentUser);
+        }
       } else {
         navigate('/'); // Redirect to home if not logged in
       }

@@ -92,10 +92,10 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
               )}
               <span className="text-xs font-semibold max-w-[80px] truncate">{user.displayName || 'Cliente'}</span>
               <Link 
-                to="/dashboard"
+                to={user.email === 'agenciamkimpulsa@gmail.com' ? "/admin" : "/dashboard"}
                 className="bg-brand-violet hover:bg-brand-violet/80 text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
               >
-                Mi Panel
+                {user.email === 'agenciamkimpulsa@gmail.com' ? 'Panel Admin' : 'Mi Panel'}
               </Link>
             </div>
           ) : (
@@ -153,11 +153,11 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
             </button>
             {user ? (
               <Link
-                to="/dashboard"
+                to={user.email === 'agenciamkimpulsa@gmail.com' ? "/admin" : "/dashboard"}
                 onClick={() => setIsOpen(false)}
                 className="w-full py-2.5 rounded-xl bg-brand-violet/20 text-white text-sm font-semibold hover:bg-brand-violet/30 flex justify-center items-center"
               >
-                Ir a mi Panel
+                {user.email === 'agenciamkimpulsa@gmail.com' ? 'Ir al Panel Admin' : 'Ir a mi Panel'}
               </Link>
             ) : (
               <button
