@@ -15,6 +15,7 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('resumen');
   const [consultas, setConsultas] = useState([]);
   const [proyectos, setProyectos] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
   const navigate = useNavigate();
 
   // Project Modal State
@@ -73,9 +74,20 @@ export default function AdminDashboard() {
         setProyectos(proyectosData);
       });
 
+      // Fetch usuarios
+      const qUsuarios = query(collection(db, 'usuarios'), orderBy('ultimoAcceso', 'desc'));
+      const unsubscribeUsuarios = onSnapshot(qUsuarios, (snapshot) => {
+        const usuariosData = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setUsuarios(usuariosData);
+      });
+
       return () => {
         unsubscribeConsultas();
         unsubscribeProyectos();
+        unsubscribeUsuarios();
       };
     }
   }, [user]);
@@ -165,6 +177,15 @@ export default function AdminDashboard() {
             </li>
             <li>
               <button 
+                onClick={() => setActiveTab('cuentas')}
+                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold transition-all ${activeTab === 'cuentas' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/20' : 'text-brand-text-muted hover:text-white hover:bg-white/5'}`}
+              >
+                <Users size={18} />
+                <span>Cuentas ({usuarios.length})</span>
+              </button>
+            </li>
+            <li>
+              <button 
                 onClick={() => setActiveTab('consultas')}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold transition-all ${activeTab === 'consultas' ? 'bg-brand-electric/10 text-brand-electric border border-brand-electric/20' : 'text-brand-text-muted hover:text-white hover:bg-white/5'}`}
               >
@@ -215,6 +236,13 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
               <div className="glass-card p-6 rounded-2xl border border-white/5">
                 <div className="flex justify-between items-start mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center"><Users size={24} /></div>
+                </div>
+                <p className="text-brand-text-muted text-sm font-medium">Cuentas Registradas</p>
+                <h3 className="text-3xl font-bold text-white">{usuarios.length}</h3>
+              </div>
+              <div className="glass-card p-6 rounded-2xl border border-white/5">
+                <div className="flex justify-between items-start mb-4">
                   <div className="w-12 h-12 rounded-xl bg-brand-electric/10 text-brand-electric flex items-center justify-center"><Mail size={24} /></div>
                 </div>
                 <p className="text-brand-text-muted text-sm font-medium">Consultas Totales</p>
@@ -231,6 +259,58 @@ export default function AdminDashboard() {
           </motion.div>
         )}
 
+        {/* TAB: CUENTAS */}
+        {activeTab === 'cuentas' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <div className="flex justify-between items-center mb-8">
+              <h1 className="font-display font-bold text-3xl text-white">Cuentas Registradas</h1>
+            </div>
+            
+            <div className="glass-card rounded-2xl border border-white/5 overflow-hidden">
+              <div className="p-4 border-b border-white/5 flex items-center space-x-2">
+                <Search size={18} className="text-gray-500" />
+                <input type="text" placeholder="Buscar cuenta..." className="bg-transparent border-none outline-none text-white w-full text-sm" />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-white/5 text-xs uppercase tracking-wider text-brand-text-muted">
+                      <th className="p-4 font-semibold">Perfil</th>
+                      <th className="p-4 font-semibold">Nombre</th>
+                      <th className="p-4 font-semibold">Correo Electrónico</th>
+                      <th className="p-4 font-semibold">Último Acceso</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {usuarios.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="p-8 text-center text-brand-text-muted">No hay cuentas registradas.</td>
+                      </tr>
+                    ) : (
+                      usuarios.map(u => (
+                        <tr key={u.id} className="hover:bg-white/5 transition-colors">
+                          <td className="p-4">
+                            <img src={u.foto || `https://ui-avatars.com/api/?name=${u.nombre}&background=8b5cf6&color=fff`} alt={u.nombre} className="w-10 h-10 rounded-full border border-white/10" />
+                          </td>
+                          <td className="p-4 text-sm font-bold text-white">
+                            {u.nombre}
+                          </td>
+                          <td className="p-4 text-sm text-brand-text-muted">
+                            {u.email}
+                          </td>
+                          <td className="p-4 text-xs text-gray-400">
+                            {u.ultimoAcceso ? new Date(u.ultimoAcceso.toDate()).toLocaleString() : 'Desconocido'}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
         {/* TAB: CONSULTAS */}
         {activeTab === 'consultas' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -239,6 +319,10 @@ export default function AdminDashboard() {
             </div>
             
             <div className="glass-card rounded-2xl border border-white/5 overflow-hidden">
+              <div className="p-4 border-b border-white/5 flex items-center space-x-2">
+                <Search size={18} className="text-gray-500" />
+                <input type="text" placeholder="Buscar consulta..." className="bg-transparent border-none outline-none text-white w-full text-sm" />
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>

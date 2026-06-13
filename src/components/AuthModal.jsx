@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
-import { auth, googleProvider, signInWithPopup } from '../firebase/firebaseConfig';
+import { auth, googleProvider, signInWithPopup, db } from '../firebase/firebaseConfig';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 export default function AuthModal({ isOpen, onClose }) {
   const [error, setError] = useState('');
@@ -11,7 +12,17 @@ export default function AuthModal({ isOpen, onClose }) {
     setError('');
     setLoading(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      
+      // Save or update user in Firestore
+      await setDoc(doc(db, 'usuarios', user.uid), {
+        nombre: user.displayName || 'Usuario',
+        email: user.email,
+        foto: user.photoURL || '',
+        ultimoAcceso: serverTimestamp()
+      }, { merge: true });
+
       onClose();
     } catch (err) {
       console.error(err);
