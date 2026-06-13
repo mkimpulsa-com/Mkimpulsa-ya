@@ -6,10 +6,33 @@ import AuthModal from './components/AuthModal';
 import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import { useEffect } from 'react';
+import { auth, db } from './firebase/firebaseConfig';
+import { onAuthStateChanged } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 function App() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+  // Global sync for existing authenticated users
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          await setDoc(doc(db, 'usuarios', user.uid), {
+            nombre: user.displayName || 'Usuario',
+            email: user.email,
+            foto: user.photoURL || '',
+            ultimoAcceso: serverTimestamp()
+          }, { merge: true });
+        } catch (error) {
+          console.error("Error sincronizando usuario global:", error);
+        }
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   return (
     <Router>
