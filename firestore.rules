@@ -24,5 +24,16 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
       allow create: if true;
     }
+
+    // Nuevas Colecciones: Solo Admin
+    match /productos/{productoId} {
+      allow read, write: if isAdmin();
+    }
+    match /finanzas/{finanzaId} {
+      allow read, write: if isAdmin();
+    }
+    match /equipo/{miembroId} {
+      allow read, write: if isAdmin();
+    }
   }
 }
