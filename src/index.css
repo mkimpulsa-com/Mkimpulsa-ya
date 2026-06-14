@@ -102,6 +102,13 @@ body {
   animation: pulseGlow 8s ease-in-out infinite;
 }
 
+/* Shimmer animation */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%) skewX(-12deg);
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
