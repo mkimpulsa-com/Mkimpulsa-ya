@@ -103,14 +103,14 @@ export default function MashaChat({ isOpen, onClose }) {
           className="fixed bottom-6 right-6 w-[92vw] sm:w-[400px] h-[600px] rounded-3xl glass-premium shadow-2xl z-50 flex flex-col overflow-hidden border border-brand-violet/30"
         >
           {/* Header */}
-          <div className="p-4 bg-gradient-to-r from-brand-electric/30 to-brand-violet/30 border-b border-white/10 flex justify-between items-center">
+          <div className="p-4 bg-gradient-to-r from-brand-electric/30 to-brand-violet/30 border-b border-brand-text/10 flex justify-between items-center">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-full border border-brand-violet/40 bg-black/50 flex items-center justify-center relative">
                 <Bot className="text-brand-cyan" size={20} />
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-brand-card"></span>
               </div>
               <div>
-                <h3 className="font-display font-bold text-sm text-white flex items-center space-x-1">
+                <h3 className="font-display font-bold text-sm text-brand-text flex items-center space-x-1">
                   <span>Masha IA</span>
                   <Sparkles size={12} className="text-brand-violet animate-pulse" />
                 </h3>
@@ -119,7 +119,7 @@ export default function MashaChat({ isOpen, onClose }) {
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full hover:bg-white/10 text-brand-text-muted hover:text-white transition-colors"
+              className="p-1.5 rounded-full hover:bg-brand-text/10 text-brand-text-muted hover:text-brand-text transition-colors"
             >
               <X size={18} />
             </button>
@@ -136,7 +136,7 @@ export default function MashaChat({ isOpen, onClose }) {
                   className={`max-w-[80%] rounded-2xl p-3.5 text-sm ${
                     msg.sender === 'user'
                       ? 'bg-brand-violet text-white rounded-tr-none'
-                      : 'bg-white/5 border border-white/10 text-gray-200 rounded-tl-none'
+                      : 'bg-brand-text/5 border border-brand-text/10 text-brand-text rounded-tl-none'
                   }`}
                 >
                   <p className="whitespace-pre-line leading-relaxed">{msg.text}</p>
@@ -149,7 +149,7 @@ export default function MashaChat({ isOpen, onClose }) {
 
             {isTyping && (
               <div className="flex justify-start">
-                <div className="bg-white/5 border border-white/10 rounded-2xl rounded-tl-none p-4 flex items-center space-x-1.5">
+                <div className="bg-brand-text/5 border border-brand-text/10 rounded-2xl rounded-tl-none p-4 flex items-center space-x-1.5">
                   <span className="w-2 h-2 bg-brand-cyan rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
                   <span className="w-2 h-2 bg-brand-cyan rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
                   <span className="w-2 h-2 bg-brand-cyan rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
@@ -166,7 +166,7 @@ export default function MashaChat({ isOpen, onClose }) {
                 <button
                   key={suggestion}
                   onClick={() => handleSuggestionClick(suggestion)}
-                  className="text-xs bg-white/5 hover:bg-brand-violet/20 border border-white/10 hover:border-brand-violet/40 rounded-full px-3 py-1.5 text-brand-text-muted hover:text-white transition-all duration-200 active:scale-95"
+                  className="text-xs bg-brand-text/5 hover:bg-brand-violet/20 border border-brand-text/10 hover:border-brand-violet/40 rounded-full px-3 py-1.5 text-brand-text-muted hover:text-brand-text transition-all duration-200 active:scale-95"
                 >
                   {suggestion}
                 </button>
@@ -177,14 +177,14 @@ export default function MashaChat({ isOpen, onClose }) {
           {/* Input Form */}
           <form
             onSubmit={handleSendMessage}
-            className="p-3 bg-black/40 border-t border-white/5 flex items-center space-x-2"
+            className="p-3 bg-brand-card/80 border-t border-brand-text/5 flex items-center space-x-2"
           >
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Preguntale algo a Masha..."
-              className="flex-1 bg-white/5 focus:bg-white/10 border border-white/10 focus:border-brand-violet/40 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-all"
+              className="flex-1 bg-brand-text/5 focus:bg-brand-text/10 border border-brand-text/10 focus:border-brand-violet/40 rounded-xl px-4 py-3 text-sm text-brand-text placeholder-gray-500 focus:outline-none transition-all"
             />
             <button
               type="submit"

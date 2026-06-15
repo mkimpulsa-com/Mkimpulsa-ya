@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function Pricing({ onConsult }) {
+  const [isAnnual, setIsAnnual] = useState(false);
+
   const plans = [
     {
       name: "Plan Inicial",
@@ -12,7 +14,7 @@ export default function Pricing({ onConsult }) {
         "Formulario de contacto",
         "Integración básica de WhatsApp",
         "Optimización SEO básica",
-        "Alojamiento y dominio por 1 año"
+        "Alojamiento y dominio incluido"
       ]
     },
     {
@@ -45,13 +47,36 @@ export default function Pricing({ onConsult }) {
   return (
     <section id="planes" className="py-24 relative">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-4">
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight text-brand-text">
             Planes a tu medida
           </h2>
           <p className="text-brand-text-muted text-base">
             Los precios se ajustan según el tipo de proyecto y las necesidades del cliente. Consultanos para armar un presupuesto personalizado.
           </p>
+        </div>
+
+        {/* Billing Toggle */}
+        <div className="flex justify-center mb-16">
+          <div className="bg-brand-text/5 border border-brand-text/10 p-1 rounded-full inline-flex relative">
+            <button
+              onClick={() => setIsAnnual(false)}
+              className={`relative z-10 px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${!isAnnual ? 'text-white' : 'text-brand-text-muted hover:text-brand-text'}`}
+            >
+              Mensual
+            </button>
+            <button
+              onClick={() => setIsAnnual(true)}
+              className={`relative z-10 px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${isAnnual ? 'text-white' : 'text-brand-text-muted hover:text-brand-text'}`}
+            >
+              Anual <span className="text-[10px] bg-brand-violet text-white px-2 py-0.5 rounded-full ml-1">-20%</span>
+            </button>
+            {/* Sliding Background */}
+            <div 
+              className={`absolute top-1 bottom-1 w-1/2 bg-gradient-to-r from-brand-electric to-brand-violet rounded-full transition-transform duration-300 ease-in-out z-0`}
+              style={{ transform: isAnnual ? 'translateX(100%)' : 'translateX(0)' }}
+            ></div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
@@ -65,7 +90,7 @@ export default function Pricing({ onConsult }) {
               className={`relative flex flex-col p-8 rounded-3xl ${
                 plan.popular 
                   ? 'glass-premium border-brand-violet/50 shadow-2xl shadow-brand-violet/10 scale-100 md:scale-105 z-10' 
-                  : 'glass-card border-white/10'
+                  : 'glass-card border-brand-text/10'
               }`}
             >
               {plan.popular && (
@@ -75,27 +100,30 @@ export default function Pricing({ onConsult }) {
               )}
               
               <div className="mb-8">
-                <h3 className="font-display font-bold text-2xl text-white mb-2">{plan.name}</h3>
+                <h3 className="font-display font-bold text-2xl text-brand-text mb-2">{plan.name}</h3>
                 <p className="text-brand-text-muted text-sm leading-relaxed min-h-[60px]">
                   {plan.description}
                 </p>
+                <div className="mt-4 text-brand-violet font-semibold text-sm">
+                  Facturación {isAnnual ? 'Anual' : 'Mensual'}
+                </div>
               </div>
 
               <ul className="space-y-4 mb-8 flex-1">
                 {plan.features.map((feature, i) => (
                   <li key={i} className="flex items-start space-x-3">
                     <CheckCircle2 size={18} className="text-brand-violet shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-300">{feature}</span>
+                    <span className="text-sm text-brand-text-muted">{feature}</span>
                   </li>
                 ))}
               </ul>
 
               <button
-                onClick={() => onConsult(`Consultar sobre ${plan.name}`)}
+                onClick={() => onConsult(`Consultar sobre ${plan.name} (${isAnnual ? 'Anual' : 'Mensual'})`)}
                 className={`w-full py-4 rounded-xl flex items-center justify-center space-x-2 font-bold transition-all duration-300 ${
                   plan.popular
                     ? 'bg-gradient-to-r from-brand-electric to-brand-violet text-white hover:shadow-lg hover:shadow-brand-violet/20 hover:scale-[1.02]'
-                    : 'bg-white/5 text-white hover:bg-brand-violet/20 hover:border-brand-violet/50 border border-transparent'
+                    : 'bg-brand-text/5 text-brand-text hover:bg-brand-violet/20 hover:border-brand-violet/50 border border-transparent'
                 }`}
               >
                 <span>Consultar Plan</span>

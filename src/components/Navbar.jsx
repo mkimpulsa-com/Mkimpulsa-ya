@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, LogIn, LogOut, User } from 'lucide-react';
+import { Menu, X, ArrowUpRight, LogIn, LogOut, User, Sun, Moon } from 'lucide-react';
 import { auth, signOut } from '../firebase/firebaseConfig';
 import { onAuthStateChanged } from 'firebase/auth';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar({ onOpenChat, onOpenAuth }) {
+  const { theme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [user, setUser] = useState(null);
@@ -55,7 +57,7 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-electric to-brand-violet flex items-center justify-center font-display font-bold text-xl text-white shadow-lg shadow-brand-violet/20 group-hover:scale-105 transition-transform duration-300">
             MK
           </div>
-          <span className="font-display font-bold text-xl tracking-tight bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent group-hover:text-white transition-colors duration-300">
+          <span className="font-display font-bold text-xl tracking-tight bg-gradient-to-r from-brand-text via-gray-400 to-gray-500 bg-clip-text text-transparent group-hover:text-brand-text transition-colors duration-300">
             MK <span className="text-brand-violet">Impulsa</span>
           </span>
         </a>
@@ -66,7 +68,7 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
             <a
               key={item.label}
               href={item.href}
-              className="text-sm font-medium text-brand-text-muted hover:text-white transition-colors duration-200 relative group"
+              className="text-sm font-medium text-brand-text-muted hover:text-brand-text transition-colors duration-200 relative group"
             >
               {item.label}
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-brand-electric to-brand-violet group-hover:w-full transition-all duration-300"></span>
@@ -78,9 +80,17 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
         <div className="hidden md:flex items-center space-x-4">
           <button 
             onClick={onOpenChat}
-            className="px-4 py-2 text-sm font-semibold text-brand-text-muted hover:text-white transition-colors duration-200"
+            className="px-4 py-2 text-sm font-semibold text-brand-text-muted hover:text-brand-text transition-colors duration-200"
           >
             Preguntar a Masha
+          </button>
+          
+          <button 
+            onClick={toggleTheme}
+            className="p-2 text-brand-text-muted hover:text-brand-text transition-colors duration-200"
+            aria-label="Alternar tema"
+          >
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
           </button>
           
           {user ? (
@@ -124,7 +134,7 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
           )}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="p-2 text-brand-text-muted hover:text-white transition-colors"
+            className="p-2 text-brand-text-muted hover:text-brand-text transition-colors"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -139,7 +149,7 @@ export default function Navbar({ onOpenChat, onOpenAuth }) {
               key={item.label}
               href={item.href}
               onClick={() => setIsOpen(false)}
-              className="text-lg font-medium text-brand-text-muted hover:text-white transition-colors py-2 border-b border-white/5"
+              className="text-lg font-medium text-brand-text-muted hover:text-brand-text transition-colors py-2 border-b border-brand-text/5"
             >
               {item.label}
             </a>

@@ -2,17 +2,59 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
-@theme {
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+:root {
   --color-brand-bg: #030303;
   --color-brand-card: #0d0e12;
   --color-brand-card-hover: #161720;
+  --color-brand-text: #f3f4f6;
+  --color-brand-text-muted: #9ca3af;
+  
+  --glass-bg: rgba(13, 14, 18, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  
+  --glass-premium-bg: linear-gradient(135deg, rgba(20, 20, 30, 0.6) 0%, rgba(10, 10, 15, 0.8) 100%);
+  --glass-card-bg: rgba(18, 19, 26, 0.6);
+  --glass-card-border: rgba(255, 255, 255, 0.05);
+  
+  --cyber-grid-color: rgba(255, 255, 255, 0.02);
+  
+  --scrollbar-track: #030303;
+  --scrollbar-thumb: #27272a;
+  --scrollbar-thumb-hover: #3f3f46;
+}
+
+:root.light {
+  --color-brand-bg: #f8fafc;
+  --color-brand-card: #ffffff;
+  --color-brand-card-hover: #f1f5f9;
+  --color-brand-text: #0f172a;
+  --color-brand-text-muted: #64748b;
+  
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  
+  --glass-premium-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(240, 240, 245, 0.8) 100%);
+  --glass-card-bg: rgba(255, 255, 255, 0.6);
+  --glass-card-border: rgba(0, 0, 0, 0.05);
+  
+  --cyber-grid-color: rgba(0, 0, 0, 0.04);
+  
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+}
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Outfit', sans-serif;
   --color-brand-electric: #2563eb;
   --color-brand-violet: #8b5cf6;
   --color-brand-cyan: #06b6d4;
-  --color-brand-text: #f3f4f6;
-  --color-brand-text-muted: #9ca3af;
+  --color-brand-bg: var(--color-brand-bg);
+  --color-brand-card: var(--color-brand-card);
+  --color-brand-card-hover: var(--color-brand-card-hover);
+  --color-brand-text: var(--color-brand-text);
+  --color-brand-text-muted: var(--color-brand-text-muted);
 }
 
 html {
@@ -24,28 +66,29 @@ body {
   color: var(--color-brand-text);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Glassmorphism custom classes */
 .glass {
-  background: rgba(13, 14, 18, 0.7);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
 }
 
 .glass-premium {
-  background: linear-gradient(135deg, rgba(20, 20, 30, 0.6) 0%, rgba(10, 10, 15, 0.8) 100%);
+  background: var(--glass-premium-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(139, 92, 246, 0.15);
 }
 
 .glass-card {
-  background: rgba(18, 19, 26, 0.6);
+  background: var(--glass-card-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-card-border);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -59,8 +102,8 @@ body {
 .cyber-grid {
   background-size: 50px 50px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    linear-gradient(to right, var(--cyber-grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cyber-grid-color) 1px, transparent 1px);
 }
 
 /* Glowing text and effects */
@@ -114,12 +157,12 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #030303;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: var(--scrollbar-thumb-hover);
 }

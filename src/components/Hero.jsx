@@ -64,7 +64,7 @@ export default function Hero({ onOpenChat }) {
 
             <a
               href="#servicios"
-              className="flex items-center space-x-2 px-6 py-4 rounded-xl border border-white/10 hover:border-brand-violet/30 hover:bg-white/5 font-semibold text-base active:scale-95 transition-all duration-300"
+              className="flex items-center space-x-2 px-6 py-4 rounded-xl border border-brand-text/10 hover:border-brand-violet/30 hover:bg-brand-text/5 font-semibold text-base active:scale-95 transition-all duration-300"
             >
               <span>Ver servicios</span>
             </a>
@@ -75,7 +75,7 @@ export default function Hero({ onOpenChat }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.7 }}
             transition={{ delay: 0.6 }}
-            className="flex items-center space-x-6 pt-8 text-brand-text-muted border-t border-white/5"
+            className="flex items-center space-x-6 pt-8 text-brand-text-muted border-t border-brand-text/5"
           >
             <div className="flex items-center space-x-2 text-sm">
               <Code size={16} className="text-brand-cyan" />
@@ -138,7 +138,7 @@ export default function Hero({ onOpenChat }) {
 
             {/* Avatar footer dialog box */}
             <div className="w-full text-center z-10 space-y-2">
-              <h3 className="font-display font-bold text-lg text-white">Masha IA</h3>
+              <h3 className="font-display font-bold text-lg text-brand-text">Masha IA</h3>
               <p className="text-xs text-brand-text-muted px-4 line-clamp-2">
                 "¡Hola! Hacé clic acá para que te ayude a armar el presupuesto de tu proyecto ideal."
               </p>
